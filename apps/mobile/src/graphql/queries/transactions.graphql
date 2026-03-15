@@ -1,0 +1,31 @@
+query GetTransactions($filter: TransactionFilter, $pagination: PaginationInput) {
+  transactions(filter: $filter, pagination: $pagination) {
+    edges {
+      id
+      merchantName
+      category
+      amount
+      date
+      card {
+        id
+        cardType
+        cardName
+      }
+      cashbackEarned
+      optimalCashback
+      optimizationTip {
+        betterCard {
+          id
+          cardType
+          cardName
+        }
+        betterCashbackPercent
+        usedCashbackPercent
+        missedAmount
+        message
+      }
+    }
+    totalCount
+    hasMore
+  }
+}

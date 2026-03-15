@@ -1,0 +1,34 @@
+query GetMonthlySummary($month: Int!, $year: Int!) {
+  monthlySummary(month: $month, year: $year) {
+    month
+    year
+    totalSpent
+    actualCashback
+    optimalCashback
+    missedCashback
+    categories {
+      category
+      totalSpent
+      actualCashback
+      optimalCashback
+      transactionCount
+    }
+    optimizationScore {
+      score
+      actualCashback
+      optimalCashback
+      missedCashback
+      status
+    }
+  }
+}
+
+query GetOptimizationScore($month: Int!, $year: Int!) {
+  optimizationScore(month: $month, year: $year) {
+    score
+    actualCashback
+    optimalCashback
+    missedCashback
+    status
+  }
+}

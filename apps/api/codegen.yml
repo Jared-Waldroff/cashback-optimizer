@@ -1,0 +1,12 @@
+# GraphQL Code Generator configuration.
+# Generates TypeScript types from the GraphQL schema for type-safe resolvers.
+# Run: npm run codegen
+schema: "src/schema/typeDefs.graphql"
+generates:
+  src/generated/graphql.ts:
+    plugins:
+      - typescript
+      - typescript-resolvers
+    config:
+      useIndexSignature: true
+      contextType: "../types#Context"

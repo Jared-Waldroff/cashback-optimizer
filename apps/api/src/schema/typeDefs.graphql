@@ -1,0 +1,173 @@
+"""
+Neo Cashback Optimizer API.
+Helps users maximize credit card rewards by analyzing spending
+and recommending the optimal card for each purchase.
+"""
+
+type Query {
+  """The authenticated user's profile and active cards."""
+  me: User!
+
+  """
+  Paginated list of the user's transactions.
+  Supports filtering by category and date range.
+  Each transaction includes the cashback earned and what the optimal cashback would have been.
+  """
+  transactions(filter: TransactionFilter, pagination: PaginationInput): TransactionConnection!
+
+  """
+  Monthly spending summary grouped by category.
+  Includes actual and optimal cashback for each category.
+  """
+  monthlySummary(month: Int!, year: Int!): MonthlySummary!
+
+  """
+  Optimization score for a given month.
+  Score = (actual cashback / optimal cashback) * 100.
+  A score of 100 means the user used the best card for every purchase.
+  """
+  optimizationScore(month: Int!, year: Int!): OptimizationScore!
+}
+
+type Mutation {
+  """Log a new transaction. Returns the transaction with optimization analysis."""
+  addTransaction(input: AddTransactionInput!): TransactionWithCard!
+
+  """Add a card to the user's wallet."""
+  addCard(cardType: CardType!): Card!
+}
+
+type User {
+  id: ID!
+  email: String!
+  displayName: String!
+  cards: [Card!]!
+}
+
+type Card {
+  id: ID!
+  cardType: CardType!
+  cardName: String!
+  isActive: Boolean!
+  """Reward rules for this card type, showing cashback rates per category."""
+  rewards: [RewardRule!]!
+}
+
+type RewardRule {
+  cardType: CardType!
+  category: MerchantCategory!
+  cashbackPercent: Float!
+}
+
+enum CardType {
+  NEO_BASIC
+  NEO_WORLD
+  NEO_WORLD_ELITE
+  CATHAY_WORLD_ELITE
+}
+
+enum MerchantCategory {
+  GROCERIES
+  GAS
+  RECURRING
+  DINING
+  TRAVEL
+  OTHER
+}
+
+type Transaction {
+  id: ID!
+  merchantName: String!
+  category: MerchantCategory!
+  amount: Float!
+  date: String!
+  card: Card!
+  """Cashback earned with the card that was actually used."""
+  cashbackEarned: Float!
+  """Cashback that would have been earned with the optimal card."""
+  optimalCashback: Float!
+  """If a better card exists, this contains the recommendation."""
+  optimizationTip: OptimizationTip
+}
+
+"""A transaction enriched with card details and optimization analysis."""
+type TransactionWithCard {
+  id: ID!
+  merchantName: String!
+  category: MerchantCategory!
+  amount: Float!
+  date: String!
+  card: Card!
+  cashbackEarned: Float!
+  optimalCashback: Float!
+  optimizationTip: OptimizationTip
+}
+
+type OptimizationTip {
+  betterCard: Card!
+  betterCashbackPercent: Float!
+  usedCashbackPercent: Float!
+  missedAmount: Float!
+  message: String!
+}
+
+type OptimizationScore {
+  score: Float!
+  actualCashback: Float!
+  optimalCashback: Float!
+  missedCashback: Float!
+  status: ScoreStatus!
+}
+
+enum ScoreStatus {
+  """90-100%: User is maximizing rewards."""
+  EXCELLENT
+  """70-89%: Room for improvement."""
+  GOOD
+  """Below 70%: Significant cashback being left on the table."""
+  NEEDS_ATTENTION
+}
+
+type CategorySummary {
+  category: MerchantCategory!
+  totalSpent: Float!
+  actualCashback: Float!
+  optimalCashback: Float!
+  transactionCount: Int!
+}
+
+type MonthlySummary {
+  month: Int!
+  year: Int!
+  totalSpent: Float!
+  actualCashback: Float!
+  optimalCashback: Float!
+  missedCashback: Float!
+  categories: [CategorySummary!]!
+  optimizationScore: OptimizationScore!
+}
+
+type TransactionConnection {
+  edges: [TransactionWithCard!]!
+  totalCount: Int!
+  hasMore: Boolean!
+}
+
+input TransactionFilter {
+  category: MerchantCategory
+  startDate: String
+  endDate: String
+}
+
+input PaginationInput {
+  limit: Int!
+  offset: Int!
+}
+
+input AddTransactionInput {
+  merchantName: String!
+  category: MerchantCategory!
+  amount: Float!
+  date: String!
+  cardId: ID!
+}

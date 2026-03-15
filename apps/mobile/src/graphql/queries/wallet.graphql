@@ -1,0 +1,18 @@
+query GetMe {
+  me {
+    id
+    email
+    displayName
+    cards {
+      id
+      cardType
+      cardName
+      isActive
+      rewards {
+        cardType
+        category
+        cashbackPercent
+      }
+    }
+  }
+}
